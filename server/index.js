@@ -56,7 +56,7 @@ users.forEach(user => {
 
 if (usersChanged) writeJson(usersFile, users);
 
-app.use(cors({ origin: ["http://localhost:5173", "http://127.0.0.1:5173"] }));
+app.use(cors());
 app.use(express.json({ limit: "2mb" }));
 app.use("/uploads", express.static(UPLOAD_DIR, {
   setHeaders(res) { res.setHeader("X-Content-Type-Options", "nosniff"); }

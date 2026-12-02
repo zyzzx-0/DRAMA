@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Search, Play, Plus, Info, Film, X, Clapperboard, Bookmark, LogIn, LogOut, Trash2, User, Sparkles, Menu, UploadCloud, ShieldCheck } from "lucide-react";
 
-const API = "https://mujudrama-api.onrender.com";
+const API = "https://mujudrama-api.onrender.com/api";
 const media = p => p?.startsWith("http") ? p : p ? `https://mujudrama-api.onrender.com${p}` : "";
 const genres = ["Бүгд", "Адал явдал", "Драм", "Инээдэм", "Триллер", "Аймшиг", "Уран зөгнөлт", "Баримтат"];
 const demo = [
