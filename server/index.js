@@ -109,25 +109,49 @@ function removeFile(name) {
 }
 
 async function ensureAdmin() {
-  const email = (process.env.ADMIN_EMAIL || "admin@example.com").toLowerCase();
-  const password = process.env.ADMIN_PASSWORD || "change-this-admin-password";
-  if (!users.some(u => u.role === "admin")) {
-    const passwordHash = await bcrypt.hash(password, 12);
-    users.push({
-  id: crypto.randomUUID(),
-  accountId: createAccountId(),
-  name: "Админ",
-  email,
-  passwordHash,
-  role: "admin",
-  favorites: [],
-  proExpiresAt: null,
-  purchasedMovies: []
-});
-    writeJson(usersFile, users);
-    console.log(`Admin account initialized: ${email}`);
-    if (!process.env.ADMIN_PASSWORD) console.warn("Set ADMIN_PASSWORD in server/.env before using outside local development.");
+  const email = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const password = String(process.env.ADMIN_PASSWORD || "");
+
+  if (!email || !password) {
+    throw new Error("ADMIN_EMAIL болон ADMIN_PASSWORD тохируулаагүй байна.");
   }
+
+  const emailOwner = users.find(u => u.email === email);
+  let admin = users.find(u => u.role === "admin");
+
+  if (emailOwner && emailOwner !== admin) {
+    if (!admin) admin = emailOwner;
+    else throw new Error("ADMIN_EMAIL өөр хэрэглэгчид бүртгэлтэй байна.");
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  if (!admin) {
+    admin = {
+      id: crypto.randomUUID(),
+      accountId: createAccountId(),
+      name: "Админ",
+      email,
+      passwordHash,
+      role: "admin",
+      favorites: [],
+      proExpiresAt: null,
+      purchasedMovies: []
+    };
+    users.push(admin);
+  } else {
+    admin.email = email;
+    admin.passwordHash = passwordHash;
+    admin.role = "admin";
+    admin.name ||= "Админ";
+    admin.favorites ||= [];
+    if (!admin.accountId) admin.accountId = createAccountId();
+    if (admin.proExpiresAt === undefined) admin.proExpiresAt = null;
+    if (!Array.isArray(admin.purchasedMovies)) admin.purchasedMovies = [];
+  }
+
+  writeJson(usersFile, users);
+  console.log("Admin account ready:", email);
 }
 
 app.get("/api/health", (_req, res) => res.json({ ok: true, service: "Full Cinema API" }));
