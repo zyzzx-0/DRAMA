@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Search, Play, Plus, Info, Film, X, Clapperboard, Bookmark, LogIn, LogOut, Trash2, User, Sparkles, Menu, UploadCloud, ShieldCheck } from "lucide-react";
 
-const API = "http://localhost:4000/api";
-const media = p => p?.startsWith("http") ? p : p ? `http://localhost:4000${p}` : "";
+const API = "https://mujudrama-api.onrender.com";
+const media = p => p?.startsWith("http") ? p : p ? `https://mujudrama-api.onrender.com${p}` : "";
 const genres = ["Бүгд", "Адал явдал", "Драм", "Инээдэм", "Триллер", "Аймшиг", "Уран зөгнөлт", "Баримтат"];
 const demo = [
   { id:"demo-1", title:"Шөнийн дохио", genre:"Триллер", year:2025, description:"Шөнийн радио хөтлөгч хачирхалтай дохио хүлээн авч, болох үйл явдлыг урьдчилан мэдэж эхэлнэ.", posterUrl:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900&q=85", hasVideo:false },
