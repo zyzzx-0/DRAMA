@@ -113,6 +113,52 @@ async function ensureAdmin() {
   const password = String(process.env.ADMIN_PASSWORD || "");
 
   if (!email || !password) {
+    throw new Error("Admin environment variables are missing.");
+  }
+
+  let admin = users.find(u => u.role === "admin");
+  const existing = users.find(
+    u => String(u.email || "").trim().toLowerCase() === email
+  );
+
+  if (existing && existing !== admin) {
+    if (admin) throw new Error("Admin email belongs to another account.");
+    admin = existing;
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  if (!admin) {
+    admin = {
+      id: crypto.randomUUID(),
+      accountId: createAccountId(),
+      name: "Админ",
+      email,
+      passwordHash,
+      role: "admin",
+      favorites: [],
+      proExpiresAt: null,
+      purchasedMovies: []
+    };
+    users.push(admin);
+  } else {
+    admin.email = email;
+    admin.passwordHash = passwordHash;
+    admin.role = "admin";
+    admin.name ||= "Админ";
+    admin.favorites ||= [];
+    admin.accountId ||= createAccountId();
+    admin.proExpiresAt ??= null;
+    admin.purchasedMovies ||= [];
+  }
+
+  writeJson(usersFile, users);
+  console.log("Admin account ready");
+} {
+  const email = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const password = String(process.env.ADMIN_PASSWORD || "");
+
+  if (!email || !password) {
     throw new Error("ADMIN_EMAIL болон ADMIN_PASSWORD тохируулаагүй байна.");
   }
 
